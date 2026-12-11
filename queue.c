@@ -1,6 +1,7 @@
 #include "queue.h"
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 
 
 /* Добавление элемента в конец */
@@ -53,4 +54,38 @@ void print_queue(Queue* q) {
         }
     }
     printf("\n");
+}
+
+/* Выводит элементы очереди через пробел в поток out и в конце ставит \n */
+int save_queue_line(Queue* q, FILE* out) {
+    if (q == NULL || out == NULL) return -1;
+
+    Node* current = q->head;
+    while (current != NULL) {
+        fprintf(out, "%d", current->data);
+        if (current->next != NULL) {
+            fputc(' ', out);
+        }
+        current = current->next;
+    }
+    
+    fputc('\n', out);
+    return 0;
+}
+
+/* Загрузка строки в очередь */
+void load_queue_from_line(Queue* q, char* line) {
+    init_queue(q);
+
+    char *endptr = NULL;
+    char* token = strtok(line, " \t\r\n"); // режет строку на токены
+
+    while (token != NULL) {
+        errno = 0;
+        long num = strtol(token, &endptr, 10); // переводит токен в число
+        if (endptr != token && *endptr == '\0' && errno == 0) {
+            push_queue(q, (int)num); 
+        }
+        token = strtok(NULL, " \t\r\n"); // следующий токен
+    }
 }
