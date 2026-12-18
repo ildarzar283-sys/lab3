@@ -1,5 +1,6 @@
 #include "queue.h"
 #include "sort.h"
+#include "bench.h"  
 #include <stddef.h>
 
 #ifdef _WIN32
@@ -87,10 +88,24 @@ int main(int argc, char* argv[]) {
             int ch;
             while ((ch = getchar()) != '\n' && ch != EOF) {}
         } while (c == 'y');
+
+    } else if (argc >= 3 && strcmp(argv[1], "--bench") == 0) {
+        printf("n;selection_sec;hoare_sec\n");
+        
+        for (int i = 2; i < argc; i++) {
+            BenchResult r;
+            int rc = bench_file(argv[i], &r);
+            if (rc != 0) {
+                fprintf(stderr, "Ошибка бенчмарка для %s (код %d)\n", argv[i], rc);
+                return 1;
+            }
+
+            printf("%d;%.6f;%.6f\n", r.n, r.selection, r.hoare);
+            fflush(stdout);
+        }
     } else {
-        printf("Использование: %s [--file <имя_файла>]\n", argv[0]);
+        printf("Использование: %s [--file <имя_файла>] [--bench <файл1> [файл2 ...]]\n", argv[0]);
         return 1;
     }
-
     return 0;
 }
