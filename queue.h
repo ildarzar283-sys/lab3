@@ -1,8 +1,11 @@
 #ifndef QUEUE_H
 #define QUEUE_H
 
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#define LINE_BUF_SIZE 4096
+#include <errno.h>
 
 /* Узел */
 typedef struct Node {
@@ -25,5 +28,8 @@ void free_queue(Queue* q);
 int save_queue_line(Queue* q, FILE* out);
 void load_queue_from_line(Queue* q, char* line);
 void read_sequence(Queue* q);
+int pop_queue(Queue* q, int* out_value);
+void copy_queue(Queue* q, Queue* dst);
+
 
 #endif 

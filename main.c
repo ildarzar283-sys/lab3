@@ -1,13 +1,13 @@
 #include "queue.h"
-#include <stdlib.h>
-#include <stdio.h>
+#include "sort.h"
+#include <stddef.h>
 
 #ifdef _WIN32
 #include <windows.h>
 #endif
 
 #define DEFAULT_FILE "history.txt"
-#define LINE_BUF_SIZE 4096
+
 
 int main(int argc, char* argv[]) {
 #ifdef _WIN32
@@ -43,25 +43,39 @@ int main(int argc, char* argv[]) {
     } else if (argc == 1) {
         char c;
         do {
-            Queue q;
-            init_queue(&q);
-            printf("Введите числовую последовательность: ");
-            read_sequence(&q);
+            Queue orig, sorted;
+            init_queue(&orig);
+            init_queue(&sorted);
 
-            FILE* fp = fopen(DEFAULT_FILE, "w");
-            if (!fp) {
-                perror("Не удалось открыть файл для записи");
-                free_queue(&q);
-                return 1;
+            printf("Введите числовую последовательность: ");
+            read_sequence(&orig);
+
+            if (orig.size == 0) {
+                printf("Не удалось прочитать числа. Попробуйте снова.\n");
+            } else {
+                FILE* fp = fopen(DEFAULT_FILE, "w");
+                if (!fp) {
+                    perror("Не удалось открыть файл для записи");
+                    free_queue(&orig);
+                    return 1;
+                }
+
+                Queue o;
+                copy_queue(&orig, &o);
+                save_queue_line(&orig, fp);
+                selection_sort_queue(&o, &sorted);
+                save_queue_line(&sorted, fp);
+                free_queue(&o);
+                fclose(fp);
+
+                printf("Исходный ряд: ");
+                print_queue(&orig);
+                printf("Отсортированный ряд: ");
+                print_queue(&sorted);
             }
 
-            save_queue_line(&q, fp);
-
-            /* TODO: здесь будет сортировка */
-            save_queue_line(&q, fp);
-
-            fclose(fp);
-            free_queue(&q);
+            free_queue(&orig);
+            free_queue(&sorted);
 
             do {
                 printf("\nПовторить? [y/n]: ");
@@ -80,25 +94,3 @@ int main(int argc, char* argv[]) {
 
     return 0;
 }
-
-/* Читает последовательность из консоле и загружает ее в очередь */
-void read_sequence(Queue* q) {
-    init_queue(q);
-
-    char line[LINE_BUF_SIZE];
-    char *endptr = NULL;
-
-    fgets(line, sizeof(line), stdin); // чтение строки
-    char* token = strtok(line, " \t\r\n"); // режет строку на токены
-
-    while (token != NULL) {
-        errno = 0;
-        long num = strtol(token, &endptr, 10); // переводит токен в число
-        if (endptr != token && *endptr == '\0' && errno == 0) {
-            push_queue(q, (int)num); 
-        }
-        token = strtok(NULL, " \t\r\n"); // следующий токен
-    }
-}
-
-

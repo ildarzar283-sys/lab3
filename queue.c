@@ -1,11 +1,9 @@
 #include "queue.h"
-#include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
 
 
 /* Добавление элемента в конец */
 void push_queue(Queue* q, int value) {
+    if (!q) return;
     Node* new_node = malloc(sizeof(Node));
     if (new_node == NULL) {
         fprintf(stderr, "Не удалось выделить память\n");
@@ -22,6 +20,32 @@ void push_queue(Queue* q, int value) {
         }
         q->size = q->size+1;
     }
+}
+
+/* Удаление элемента из начала очереди */
+int pop_queue(Queue* q, int* out_value) {
+    if (!q || q->head == NULL) {
+        return -1;
+    }
+
+    Node* old_head = q->head;
+    if (out_value != NULL) {
+        *out_value = old_head->data;
+    }
+
+    q->head = old_head->next;
+    free(old_head);
+
+    if (q->size > 0) {
+        q->size -= 1;
+    }
+
+    if (q->head == NULL) {
+        q->tail = NULL;
+        q->size = 0;
+    }
+
+    return 0;
 }
 
 /* Обнуляет указатели */
@@ -44,6 +68,7 @@ void free_queue(Queue* q) {
 
 /* Вывод всей очереди */
 void print_queue(Queue* q) {
+    if (!q) return;
     if (q->head == NULL || q->tail == NULL || q->size == 0) {
         printf("Последовательность пустая");
     } else {
@@ -56,7 +81,7 @@ void print_queue(Queue* q) {
     printf("\n");
 }
 
-/* Выводит элементы очереди через пробел в поток out и в конце ставит \n */
+/* Сохраняет очередь в файл */
 int save_queue_line(Queue* q, FILE* out) {
     if (q == NULL || out == NULL) return -1;
 
@@ -78,7 +103,7 @@ void load_queue_from_line(Queue* q, char* line) {
     init_queue(q);
 
     char *endptr = NULL;
-    char* token = strtok(line, " \t\r\n"); // режет строку на токены
+    char *token = strtok(line, " \t\r\n"); // режет строку на токены
 
     while (token != NULL) {
         errno = 0;
@@ -87,5 +112,35 @@ void load_queue_from_line(Queue* q, char* line) {
             push_queue(q, (int)num); 
         }
         token = strtok(NULL, " \t\r\n"); // следующий токен
+    }
+}
+
+/* Читает последовательность из консоли и загружает её в очередь */
+void read_sequence(Queue* q) {
+    init_queue(q);
+
+    char line[LINE_BUF_SIZE];
+    char* endptr = NULL;
+
+    if (fgets(line, sizeof(line), stdin) == NULL) {
+        return;
+    }
+
+    char* token = strtok(line, " \t\r\n");
+    while (token != NULL) {
+        errno = 0;
+        long num = strtol(token, &endptr, 10);
+        if (endptr != token && *endptr == '\0' && errno == 0) {
+            push_queue(q, (int)num);
+        }
+        token = strtok(NULL, " \t\r\n");
+    }
+}
+
+/* Создает копию очереди */
+void copy_queue(Queue* src, Queue* dst) {
+    init_queue(dst);
+    for (Node* cur = src->head; cur != NULL; cur = cur->next) {
+        push_queue(dst, cur->data);
     }
 }
