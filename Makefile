@@ -28,4 +28,4 @@ uninstall:
 	rm -rf bin
 
 clean:
-	rm -f *.o app.exe history.txt
+	rm -f *.o app.exe history.txt gen.exe bin/
