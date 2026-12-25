@@ -45,6 +45,8 @@ int pop_queue(Queue* q, int* out_value) {
         q->size = 0;
     }
 
+    
+
     return 0;
 }
 
