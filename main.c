@@ -34,8 +34,9 @@ int main(int argc, char* argv[]) {
         printf("Исходный ряд: ");
         print_queue(&orig);
 
+        line = read_line(fp);                        // читаем вторую строку
         if (line != NULL) {
-            load_queue_from_line(&orig, line);
+            load_queue_from_line(&sorted, line);     // в sorted, а не в orig
             free(line);
         }
         printf("Отсортированный ряд: ");
