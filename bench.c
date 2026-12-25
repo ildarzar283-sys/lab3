@@ -3,6 +3,15 @@
 #include <stdio.h>
 #include <time.h>
 
+
+int count_nodes(Queue* q) {
+    int count = 0;
+    for (Node* p = q->head; p != NULL; p = p->next) {
+        count++;
+    }
+    return count;
+}
+
 /* Читает все числа из файла до EOF */
 int read_file_to_queue(char* filename, Queue* q) {
     init_queue(q);
@@ -42,7 +51,6 @@ double time_selection(Queue* base) {
     Queue in[BENCH_RUNS];
     Queue out[BENCH_RUNS];
 
-    /* копии готовим заранее, чтобы они не попали в замер */
     for (int i = 0; i < BENCH_RUNS; i++) {
         copy_queue(base, &in[i]);
         init_queue(&out[i]);
@@ -55,8 +63,9 @@ double time_selection(Queue* base) {
     clock_t end = clock();
 
     int ok = 1;
+    int n = count_nodes(base);
     for (int i = 0; i < BENCH_RUNS; i++) {
-        if (out[i].size != base->size || !is_sorted_queue(&out[i])) {
+        if (count_nodes(&out[i]) != n || !is_sorted_queue(&out[i])) {
             ok = 0;
         }
     }
@@ -85,8 +94,9 @@ double time_hoare(Queue* base) {
     clock_t end = clock();
 
     int ok = 1;
+    int n = count_nodes(base);
     for (int i = 0; i < BENCH_RUNS; i++) {
-        if (in[i].size != base->size || !is_sorted_queue(&in[i])) {
+        if (count_nodes(&in[i]) != n || !is_sorted_queue(&in[i])) {
             ok = 0;
         }
     }
@@ -105,12 +115,12 @@ int bench_file(char* filename, BenchResult* res) {
     if (read_file_to_queue(filename, &base) != 0) {
         return -1;
     }
-    if (base.size == 0) {
+    if (base.head == NULL) {
         free_queue(&base);
         return -2;
     }
 
-    res->n = base.size;
+    res->n = count_nodes(&base);
     res->selection = time_selection(&base);
     res->hoare = time_hoare(&base);
 

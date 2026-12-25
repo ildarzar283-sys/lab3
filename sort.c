@@ -7,13 +7,17 @@ void selection_sort_queue(Queue* q, Queue* s) {
         return;
     }
 
-    while (q->size > 0) {
+    while (q->head != NULL) {
         int min = q->head->data;
+        int n = 0;
+
         for (Node* j = q->head; j != NULL; j = j->next) {
-            if (j->data < min) min = j->data;
+            if (j->data < min){
+                min = j->data;
+            }
+            n++;
         }
 
-        int n = q->size;
         for (int m = 0; m < n; m++) {
             int value;
             pop_queue(q, &value);

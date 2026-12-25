@@ -18,5 +18,6 @@ typedef struct {
    -1 не открылся файл, -2 в файле нет чисел,
    -3 сортировка дала неправильный результат */
 int bench_file(char* filename, BenchResult* res);
+int count_nodes(Queue* q);
 
 #endif

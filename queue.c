@@ -18,7 +18,6 @@ void push_queue(Queue* q, int value) {
             q->tail->next = new_node;
             q->tail = new_node;
         }
-        q->size = q->size+1;
     }
 }
 
@@ -36,17 +35,9 @@ int pop_queue(Queue* q, int* out_value) {
     q->head = old_head->next;
     free(old_head);
 
-    if (q->size > 0) {
-        q->size -= 1;
-    }
-
     if (q->head == NULL) {
         q->tail = NULL;
-        q->size = 0;
     }
-
-    
-
     return 0;
 }
 
@@ -54,7 +45,6 @@ int pop_queue(Queue* q, int* out_value) {
 void init_queue(Queue* q){
     q->head = NULL;
     q->tail = NULL;
-    q->size = 0;
 }
 
 /* Обнуление очереди и освобождение выделеной памяти */
@@ -71,7 +61,7 @@ void free_queue(Queue* q) {
 /* Вывод всей очереди */
 void print_queue(Queue* q) {
     if (!q) return;
-    if (q->head == NULL || q->tail == NULL || q->size == 0) {
+    if (q->head == NULL || q->tail == NULL) {
         printf("Последовательность пустая");
     } else {
         Node* current = q->head;
@@ -117,26 +107,72 @@ void load_queue_from_line(Queue* q, char* line) {
     }
 }
 
+/* Читает строку любой длины, вызывающий делает free */
+char* read_line(FILE* in) {
+    char chunk[64];
+    char* line = NULL;
+    size_t len = 0;
+
+    while (fgets(chunk, sizeof(chunk), in) != NULL) {
+        size_t part = strlen(chunk);
+        char* tmp = realloc(line, len + part + 1);
+        if (tmp == NULL) {
+            free(line);
+            return NULL;
+        }
+        line = tmp;
+        memcpy(line + len, chunk, part + 1);
+        len += part;
+        if (len > 0 && line[len - 1] == '\n') {
+            break;
+        }
+    }
+    return line;
+}
+
 /* Читает последовательность из консоли и загружает её в очередь */
 void read_sequence(Queue* q) {
     init_queue(q);
 
-    char line[LINE_BUF_SIZE];
-    char* endptr = NULL;
-
-    if (fgets(line, sizeof(line), stdin) == NULL) {
+    char* line = read_line(stdin);
+    if (line == NULL) {
         return;
     }
+
+    int* arr = NULL;
+    int count = 0;    // сколько чисел уже лежит
+    int capacity = 0; // на сколько чисел есть место
+    char* endptr = NULL;
 
     char* token = strtok(line, " \t\r\n");
     while (token != NULL) {
         errno = 0;
         long num = strtol(token, &endptr, 10);
         if (endptr != token && *endptr == '\0' && errno == 0) {
-            push_queue(q, (int)num);
+            if (count == capacity) {
+                int new_capacity = capacity == 0 ? 8 : capacity * 2;
+                int* tmp = realloc(arr, new_capacity * sizeof(int));
+                if (tmp == NULL) {
+                    fprintf(stderr, "Не удалось выделить память\n");
+                    free(arr);
+                    free(line);
+                    return;
+                }
+                arr = tmp;
+                capacity = new_capacity;
+            }
+            arr[count] = (int)num;
+            count++;
         }
         token = strtok(NULL, " \t\r\n");
     }
+
+    for (int i = 0; i < count; i++) {
+        push_queue(q, arr[i]);
+    }
+
+    free(arr);
+    free(line);
 }
 
 /* Создает копию очереди */

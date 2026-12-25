@@ -1,4 +1,4 @@
-.PHONY: all clean install uninstall bench
+.PHONY: all clean bench
 
 all: app.exe
 
@@ -19,13 +19,6 @@ bench.o: bench.c bench.h queue.h sort.h
 
 bench: app.exe
 	./app.exe --bench data/1000.txt data/2000.txt data/5000.txt data/10000.txt data/20000.txt data/50000.txt > bench.csv
-
-install: app.exe
-	mkdir -p bin
-	cp app.exe bin/app.exe
-
-uninstall:
-	rm -rf bin
 
 clean:
 	rm -f *.o app.exe history.txt gen.exe bin/

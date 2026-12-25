@@ -22,21 +22,24 @@ int main(int argc, char* argv[]) {
             return 1;
         }
 
-        char line[LINE_BUF_SIZE];
         Queue orig, sorted;
         init_queue(&orig);
         init_queue(&sorted);
 
-        if (fgets(line, sizeof(line), fp) != NULL) {
+        char* line = read_line(fp);
+        if (line != NULL) {
             load_queue_from_line(&orig, line);
-            printf("Исходный ряд: ");
-            print_queue(&orig);
+            free(line);
         }
-        if (fgets(line, sizeof(line), fp) != NULL) {
-            load_queue_from_line(&sorted, line);
-            printf("Отсортированный ряд: ");
-            print_queue(&sorted);
+        printf("Исходный ряд: ");
+        print_queue(&orig);
+
+        if (line != NULL) {
+            load_queue_from_line(&orig, line);
+            free(line);
         }
+        printf("Отсортированный ряд: ");
+        print_queue(&sorted);
 
         free_queue(&orig);
         free_queue(&sorted);
@@ -51,7 +54,7 @@ int main(int argc, char* argv[]) {
             printf("Введите числовую последовательность: ");
             read_sequence(&orig);
 
-            if (orig.size == 0) {
+            if (orig.head == NULL) {
                 printf("Не удалось прочитать числа. Попробуйте снова.\n");
             } else {
                 FILE* fp = fopen(DEFAULT_FILE, "w");

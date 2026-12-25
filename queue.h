@@ -4,7 +4,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#define LINE_BUF_SIZE 4096
 #include <errno.h>
 
 /* Узел */
@@ -17,7 +16,6 @@ typedef struct Node {
 typedef struct {
     Node* head;
     Node* tail;
-    int size;
 } Queue;
 
 
@@ -30,6 +28,7 @@ void load_queue_from_line(Queue* q, char* line);
 void read_sequence(Queue* q);
 int pop_queue(Queue* q, int* out_value);
 void copy_queue(Queue* q, Queue* dst);
+char* read_line(FILE* in);
 
 
 #endif 
