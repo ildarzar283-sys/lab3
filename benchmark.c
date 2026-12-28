@@ -1,4 +1,4 @@
-#include "bench.h"
+#include "benchmark.h"
 #include "sort.h"
 #include <stdio.h>
 #include <time.h>
@@ -48,68 +48,68 @@ void free_all(Queue* arr, int count) {
 
 /* Среднее время прямого выбора за BENCH_RUNS кругов, -1.0 при ошибке */
 double time_selection(Queue* base) {
-    Queue in[BENCH_RUNS];
-    Queue out[BENCH_RUNS];
+    Queue in[BENCHMARK_RUNS];
+    Queue out[BENCHMARK_RUNS];
 
-    for (int i = 0; i < BENCH_RUNS; i++) {
+    for (int i = 0; i < BENCHMARK_RUNS; i++) {
         copy_queue(base, &in[i]);
         init_queue(&out[i]);
     }
 
     clock_t start = clock();
-    for (int i = 0; i < BENCH_RUNS; i++) {
+    for (int i = 0; i < BENCHMARK_RUNS; i++) {
         selection_sort_queue(&in[i], &out[i]);
     }
     clock_t end = clock();
 
     int ok = 1;
     int n = count_nodes(base);
-    for (int i = 0; i < BENCH_RUNS; i++) {
+    for (int i = 0; i < BENCHMARK_RUNS; i++) {
         if (count_nodes(&out[i]) != n || !is_sorted_queue(&out[i])) {
             ok = 0;
         }
     }
 
-    free_all(in, BENCH_RUNS);
-    free_all(out, BENCH_RUNS);
+    free_all(in, BENCHMARK_RUNS);
+    free_all(out, BENCHMARK_RUNS);
 
     if (!ok) {
         return -1.0;
     }
-    return ((double)(end - start) / CLOCKS_PER_SEC) / BENCH_RUNS;
+    return ((double)(end - start) / CLOCKS_PER_SEC) / BENCHMARK_RUNS;
 }
 
 /* Среднее время Хоара за BENCH_RUNS кругов, -1.0 при ошибке */
 double time_hoare(Queue* base) {
-    Queue in[BENCH_RUNS];
+    Queue in[BENCHMARK_RUNS];
 
-    for (int i = 0; i < BENCH_RUNS; i++) {
+    for (int i = 0; i < BENCHMARK_RUNS; i++) {
         copy_queue(base, &in[i]);
     }
 
     clock_t start = clock();
-    for (int i = 0; i < BENCH_RUNS; i++) {
+    for (int i = 0; i < BENCHMARK_RUNS; i++) {
         sort_queue_hoare(&in[i]);
     }
     clock_t end = clock();
 
     int ok = 1;
     int n = count_nodes(base);
-    for (int i = 0; i < BENCH_RUNS; i++) {
+    for (int i = 0; i < BENCHMARK_RUNS; i++) {
         if (count_nodes(&in[i]) != n || !is_sorted_queue(&in[i])) {
             ok = 0;
         }
     }
 
-    free_all(in, BENCH_RUNS);
+    free_all(in, BENCHMARK_RUNS);
 
     if (!ok) {
         return -1.0;
     }
-    return ((double)(end - start) / CLOCKS_PER_SEC) / BENCH_RUNS;
+    return ((double)(end - start) / CLOCKS_PER_SEC) / BENCHMARK_RUNS;
 }
 
-int bench_file(char* filename, BenchResult* res) {
+int benchmark_file(char* filename, BenchmarkResult* res) {
     Queue base;
 
     if (read_file_to_queue(filename, &base) != 0) {

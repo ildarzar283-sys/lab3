@@ -2,7 +2,7 @@ import csv
 import matplotlib.pyplot as plt
 
 n, sel, hoare = [], [], []
-with open("bench.csv", newline="") as f:
+with open("benchmark.csv", newline="") as f:
     for row in csv.DictReader(f, delimiter=";"):
         n.append(int(row["n"]))
         sel.append(float(row["selection_sec"]))

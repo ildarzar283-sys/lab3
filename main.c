@@ -1,6 +1,6 @@
 #include "queue.h"
 #include "sort.h"
-#include "bench.h"  
+#include "benchmark.h"  
 #include <stddef.h>
 
 #ifdef _WIN32
@@ -11,6 +11,7 @@
 
 
 int main(int argc, char* argv[]) {
+
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
 #endif
@@ -34,9 +35,9 @@ int main(int argc, char* argv[]) {
         printf("Исходный ряд: ");
         print_queue(&orig);
 
-        line = read_line(fp);                        // читаем вторую строку
+        line = read_line(fp);                  
         if (line != NULL) {
-            load_queue_from_line(&sorted, line);     // в sorted, а не в orig
+            load_queue_from_line(&sorted, line);
             free(line);
         }
         printf("Отсортированный ряд: ");
@@ -93,12 +94,12 @@ int main(int argc, char* argv[]) {
             while ((ch = getchar()) != '\n' && ch != EOF) {}
         } while (c == 'y');
 
-    } else if (argc >= 3 && strcmp(argv[1], "--bench") == 0) {
+    } else if (argc >= 3 && strcmp(argv[1], "--benchmark") == 0) {
         printf("n;selection_sec;hoare_sec\n");
         
         for (int i = 2; i < argc; i++) {
-            BenchResult r;
-            int rc = bench_file(argv[i], &r);
+            BenchmarkResult r;
+            int rc = benchmark_file(argv[i], &r);
             if (rc != 0) {
                 fprintf(stderr, "Ошибка бенчмарка для %s (код %d)\n", argv[i], rc);
                 return 1;
@@ -108,7 +109,7 @@ int main(int argc, char* argv[]) {
             fflush(stdout);
         }
     } else {
-        printf("Использование: %s [--file <имя_файла>] [--bench <файл1> [файл2 ...]]\n", argv[0]);
+        printf("Использование: %s [--file <имя_файла>] [--benchmark <файл1> [файл2 ...]]\n", argv[0]);
         return 1;
     }
     return 0;
