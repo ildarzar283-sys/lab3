@@ -29,6 +29,8 @@ void read_sequence(Queue* q);
 int pop_queue(Queue* q, int* out_value);
 void copy_queue(Queue* q, Queue* dst);
 char* read_line(FILE* in);
+int isEmpty(Queue* q);
+int peek_queue(Queue* q, int* out_value);
 
 
 #endif 

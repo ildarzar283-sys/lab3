@@ -3,26 +3,30 @@
 
 /* Сортировка прямым выбором*/
 void selection_sort_queue(Queue* q, Queue* s) {
-    if (!q || !s || !q->head) {
+    if (s == NULL || isEmpty(q)) {
         return;
     }
 
-    while (q->head != NULL) {
-        int min = q->head->data;
-        int n = 0;
+    Queue tmp;
+    init_queue(&tmp);
 
-        for (Node* j = q->head; j != NULL; j = j->next) {
-            if (j->data < min){
-                min = j->data;
+    while (!isEmpty(q)) {
+        int min;
+        int value;
+        peek_queue(q, &min);
+
+        while (!isEmpty(q)) {
+            pop_queue(q, &value);
+            if (value < min) {
+                min = value;
             }
-            n++;
+            push_queue(&tmp, value);
         }
 
-        for (int m = 0; m < n; m++) {
-            int value;
-            pop_queue(q, &value);
+        while (!isEmpty(&tmp)) {
+            pop_queue(&tmp, &value);
             if (value == min) {
-                push_queue(s, min);
+                push_queue(s, value);
             } else {
                 push_queue(q, value);
             }
@@ -40,7 +44,7 @@ static void move_all(Queue* dst, Queue* src) {
 
 /* Быстрая сортировка Хоара на очередях: pivot, разбиение, рекурсия */
 void sort_queue_hoare(Queue* q) {
-    if (!q || q->head == NULL || q->head->next == NULL) {
+    if (isEmpty(q)) {
         return;
     }
 

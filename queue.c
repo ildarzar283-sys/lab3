@@ -182,3 +182,17 @@ void copy_queue(Queue* src, Queue* dst) {
         push_queue(dst, cur->data);
     }
 }
+
+/* Смотрит не пустая ли очередь */
+int isEmpty(Queue* q) {
+    return q == NULL || q->head == NULL;
+}
+
+/* Возвращает первый элемент без удаления */
+int peek_queue(Queue* q, int* out_value) {
+    if (isEmpty(q) || out_value == NULL) {
+        return -1;
+    }
+    *out_value = q->head->data;
+    return 0;
+}
